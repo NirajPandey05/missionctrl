@@ -1,0 +1,19 @@
+# Runtime artifacts (generated during missions — do not commit)
+**/manifest.json
+**/mission-log.jsonl
+**/mission-log.*.jsonl
+**/*-phase-*-complete.md
+**/*-debrief.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# Node
+node_modules/
