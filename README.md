@@ -46,15 +46,15 @@ Houston (MISSION DIRECTOR)
  │
  ├─ PRE-FLIGHT: Check for existing session → resume or start fresh
  │
- ├─ MANIFEST: @Manifest → plan.md becomes manifest.json
+ ├─ MANIFEST: missionctrl init plan.md → manifest.json
  │
- ├─ EXECUTE: For each task (respecting dependencies):
- │    ├─ @Telemetry → "in-progress"
+ ├─ EXECUTE: For each task (respecting dependency levels):
+ │    ├─ missionctrl transition <id> in-progress
  │    ├─ @DeepScan (if research needed)
  │    ├─ @Booster or @Payload (TDD implement)
- │    ├─ @Telemetry → "review"
+ │    ├─ missionctrl transition <id> review
  │    ├─ @QualityGate (code health check)
- │    ├─ @Telemetry → "verification"
+ │    ├─ missionctrl transition <id> verification
  │    ├─ @FlightCheck (acceptance criteria inspection)
  │    │
  │    ├─ ✅ GO → "done" → commit message
@@ -72,8 +72,6 @@ Houston (MISSION DIRECTOR)
 |----------|-----------|------|
 | **Houston** | `Houston.agent.md` | Mission Director — orchestrates everything |
 | **FlightPlan** | `FlightPlan.agent.md` | Navigator — researches and writes the plan |
-| **Manifest** | `Manifest-subagent.agent.md` | Load Master — converts plans into trackable tasks |
-| **Telemetry** | `Telemetry-subagent.agent.md` | Flight Engineer — manages task state transitions |
 | **FlightCheck** | `FlightCheck-subagent.agent.md` | Inspector — verifies acceptance criteria independently |
 | **DeepScan** | `DeepScan-subagent.agent.md` | Analyst — deep codebase and documentation research |
 | **Recon** | `Recon-subagent.agent.md` | Scout — fast parallel codebase sweep |
@@ -146,6 +144,7 @@ pending → in-progress → review → verification → done
 
 ### Prerequisites
 
+- Python 3.8+ (for the CLI enforcement layer)
 - An AI coding assistant that supports custom agent/prompt markdown files
 - A GitHub Copilot, Claude, or similar AI subscription
 
@@ -153,6 +152,24 @@ pending → in-progress → review → verification → done
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/missionctrl.git
+```
+
+### Install the CLI
+
+The `missionctrl` CLI enforces state machine transitions, writes manifest.json atomically, and manages the crash-recovery log. It replaces the v1 Manifest and Telemetry prompt-based agents.
+
+```bash
+cd missionctrl/cli
+pip install -e .
+
+# Verify
+missionctrl --help
+```
+
+**Run unit tests:**
+```bash
+cd missionctrl/cli
+pytest tests/ -v
 ```
 
 Then follow your platform's instructions below.

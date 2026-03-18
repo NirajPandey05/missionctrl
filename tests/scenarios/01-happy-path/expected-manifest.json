@@ -1,0 +1,47 @@
+{
+  "mission": "Add Greeting Function",
+  "plan_source": "tests/scenarios/01-happy-path/plan.md",
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "tasks": [
+    {
+      "id": "task-1",
+      "title": "Greeting Function",
+      "description": "Create a greeting utility function Target files: src/greeting.py, tests/test_greeting.py",
+      "phase": 1,
+      "status": "pending",
+      "depends_on": [],
+      "acceptance_criteria": [
+        "File src/greeting.py exists",
+        "greeting(\"World\") returns \"Hello, World!\"",
+        "greeting(\"\") raises ValueError",
+        "Running pytest tests/test_greeting.py passes with 0 failures"
+      ],
+      "assigned_agent": "Booster-subagent",
+      "attempt_count": 0,
+      "verification_result": null,
+      "user_guidance": null,
+      "failure_log": [],
+      "history": []
+    },
+    {
+      "id": "task-2",
+      "title": "CLI Wrapper",
+      "description": "Expose greeting function as a CLI command Target files: src/cli.py",
+      "phase": 2,
+      "status": "pending",
+      "depends_on": ["task-1"],
+      "acceptance_criteria": [
+        "File src/cli.py exists",
+        "python src/cli.py World outputs \"Hello, World!\"",
+        "python src/cli.py with no argument exits with code 1"
+      ],
+      "assigned_agent": "Booster-subagent",
+      "attempt_count": 0,
+      "verification_result": null,
+      "user_guidance": null,
+      "failure_log": [],
+      "history": []
+    }
+  ]
+}

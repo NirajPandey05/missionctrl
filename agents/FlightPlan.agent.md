@@ -147,6 +147,8 @@ These are UNACCEPTABLE and will be rejected by the Manifest agent:
 - ❌ "Performance is acceptable"
 - ❌ "Works correctly"
 
+> 📖 See `docs/criteria-cookbook.md` for 30+ concrete examples by task type (API endpoints, React components, database migrations, CLI tools, authentication, refactoring, anti-patterns).
+
 ---
 
 ## Handoff to Houston

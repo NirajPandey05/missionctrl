@@ -1,0 +1,41 @@
+# MissionCtrl — Cursor Rules
+
+This project uses the MissionCtrl multi-agent orchestration framework.
+
+## Available Agents
+
+@Houston — Mission Director. Orchestrates the full development lifecycle.
+  Usage: @Houston Execute the flight plan at <path-to-plan.md>
+
+@FlightPlan — Navigator. Researches and charts mission plans.
+  Usage: @FlightPlan Chart a flight plan for <feature description>
+
+@FlightCheck — Inspector. Verifies acceptance criteria.
+  Usage: @FlightCheck Inspect task-N against manifest.json
+
+## CLI Tool
+
+The missionctrl CLI manages state machine transitions atomically:
+
+  missionctrl init <plan.md>              Parse plan → manifest.json
+  missionctrl status                      Show mission status
+  missionctrl transition <id> <status>    Transition task state
+  missionctrl validate                    Schema validation
+  missionctrl levels                      Parallel execution grouping
+  missionctrl recover                     Crash recovery
+
+Install: cd cli && pip install -e .
+
+## Key Conventions
+
+- manifest.json — single source of truth for task state
+- mission-log.jsonl — append-only audit log
+- All state transitions go through missionctrl CLI (never edit manifest.json by hand)
+- Acceptance criteria must be objectively verifiable (see docs/criteria-cookbook.md)
+- Tasks have 3 retry attempts before crew consultation escalation
+
+## State Machine
+
+pending → in-progress → review → verification → done
+failed → in-progress (retry) or awaiting-user-input (>3 attempts)
+awaiting-user-input → in-progress (with guidance) or scrubbed

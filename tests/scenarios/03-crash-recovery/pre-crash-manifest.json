@@ -1,0 +1,55 @@
+{
+  "mission": "User Registration",
+  "plan_source": "tests/scenarios/03-crash-recovery/plan.md",
+  "created_at": "2026-03-18T09:00:00Z",
+  "updated_at": "2026-03-18T10:30:00Z",
+  "tasks": [
+    {
+      "id": "task-1",
+      "title": "Email Validation",
+      "description": "Add email validation to User model",
+      "phase": 1,
+      "status": "done",
+      "depends_on": [],
+      "acceptance_criteria": [
+        "validate_email(\"bad\") raises ValueError",
+        "validate_email(\"user@example.com\") returns True",
+        "Running pytest tests/test_user.py passes with 0 failures"
+      ],
+      "assigned_agent": "Booster-subagent",
+      "attempt_count": 1,
+      "verification_result": "GO",
+      "user_guidance": null,
+      "failure_log": [],
+      "history": [
+        {"timestamp": "2026-03-18T09:00:10Z", "from_status": null, "to_status": "pending", "agent": "cli:init"},
+        {"timestamp": "2026-03-18T09:00:20Z", "from_status": "pending", "to_status": "in-progress", "agent": "Houston"},
+        {"timestamp": "2026-03-18T09:15:00Z", "from_status": "in-progress", "to_status": "review", "agent": "Houston"},
+        {"timestamp": "2026-03-18T09:20:00Z", "from_status": "review", "to_status": "verification", "agent": "Houston"},
+        {"timestamp": "2026-03-18T09:25:00Z", "from_status": "verification", "to_status": "done", "agent": "FlightCheck-subagent"}
+      ]
+    },
+    {
+      "id": "task-2",
+      "title": "Registration Endpoint",
+      "description": "POST /register endpoint with email validation",
+      "phase": 2,
+      "status": "in-progress",
+      "depends_on": ["task-1"],
+      "acceptance_criteria": [
+        "POST /register with valid email returns 201",
+        "POST /register with invalid email returns 422",
+        "Running pytest tests/test_auth.py passes with 0 failures"
+      ],
+      "assigned_agent": "Booster-subagent",
+      "attempt_count": 1,
+      "verification_result": null,
+      "user_guidance": null,
+      "failure_log": [],
+      "history": [
+        {"timestamp": "2026-03-18T10:00:00Z", "from_status": null, "to_status": "pending", "agent": "cli:init"},
+        {"timestamp": "2026-03-18T10:30:00Z", "from_status": "pending", "to_status": "in-progress", "agent": "Houston"}
+      ]
+    }
+  ]
+}

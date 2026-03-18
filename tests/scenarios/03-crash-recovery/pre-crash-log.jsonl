@@ -1,0 +1,11 @@
+{"event":"mission_started","ts":"2026-03-18T09:00:05Z","plan":"plan.md","manifest":"manifest.json","total_tasks":2}
+{"event":"task_started","ts":"2026-03-18T09:00:20Z","task_id":"task-1","attempt":1}
+{"event":"step_entered","ts":"2026-03-18T09:00:25Z","task_id":"task-1","step":"boost","agent":"Booster-subagent"}
+{"event":"step_completed","ts":"2026-03-18T09:12:00Z","task_id":"task-1","step":"boost","result":"success"}
+{"event":"step_entered","ts":"2026-03-18T09:15:05Z","task_id":"task-1","step":"quality_gate","agent":"QualityGate-subagent"}
+{"event":"step_completed","ts":"2026-03-18T09:18:00Z","task_id":"task-1","step":"quality_gate","result":"CLEARED"}
+{"event":"step_entered","ts":"2026-03-18T09:20:10Z","task_id":"task-1","step":"flight_check","agent":"FlightCheck-subagent"}
+{"event":"step_completed","ts":"2026-03-18T09:24:00Z","task_id":"task-1","step":"flight_check","result":"GO"}
+{"event":"task_completed","ts":"2026-03-18T09:25:00Z","task_id":"task-1","status":"done","commit_msg":"feat(auth): add email validation"}
+{"event":"task_started","ts":"2026-03-18T10:30:00Z","task_id":"task-2","attempt":1}
+{"event":"step_entered","ts":"2026-03-18T10:30:10Z","task_id":"task-2","step":"boost","agent":"Booster-subagent"}

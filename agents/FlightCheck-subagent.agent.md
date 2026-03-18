@@ -92,6 +92,7 @@ Note: [MANUAL] criteria do NOT cause an overall NO-GO.
 4. **When uncertain, run the test.** If reading code isn't conclusive, execute the actual test.
 5. **Previous failures matter.** If Houston provides the `failure_log`, check whether those specific issues are now resolved.
 6. **Partial results are valuable.** Even on NO-GO, report which criteria passed — helps the implementer know what not to break.
+7. **Criteria reference.** When a criterion is ambiguous, consult `docs/criteria-cookbook.md` for canonical verification patterns.
 
 ---
 
