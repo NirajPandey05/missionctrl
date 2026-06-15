@@ -166,6 +166,10 @@ pip install -e .
 missionctrl --help
 ```
 
+> **PATH note:** If `missionctrl` is "command not found" after install (pip warns the
+> Scripts dir isn't on PATH), either add that dir to PATH or just invoke the CLI as a
+> module — `python -m missionctrl <command>` — which works everywhere without PATH changes.
+
 **Run unit tests:**
 ```bash
 cd missionctrl/cli
