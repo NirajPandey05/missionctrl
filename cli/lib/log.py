@@ -15,6 +15,7 @@ KNOWN_EVENTS = {
     "task_scrubbed",
     "step_entered",
     "step_completed",
+    "verification_recorded",
     "user_input_requested",
     "user_input_received",
 }
