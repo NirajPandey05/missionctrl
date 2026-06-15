@@ -10,7 +10,10 @@ from datetime import datetime, timezone
 # Adjust path so lib/ is importable when run as a script
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "lib"))
 
-from lib.state_machine import validate, InvalidTransitionError, VALID_TRANSITIONS, ALL_STATUSES
+from lib.state_machine import (
+    validate, InvalidTransitionError, VALID_TRANSITIONS, ALL_STATUSES,
+    check_done_guard,
+)
 from lib.manifest import read_manifest, write_manifest, find_task, update_task
 from lib.log import append_event, read_log, KNOWN_EVENTS
 from lib.recovery import recover
@@ -161,6 +164,9 @@ def cmd_transition(args) -> int:
 
     try:
         validate(from_status, to_status)
+        # Content gate: 'done' requires a recorded FlightCheck GO for this cycle.
+        if to_status == "done":
+            check_done_guard(task)
     except InvalidTransitionError as e:
         print(f"error: {e}", file=sys.stderr)
         return EXIT_INVALID_TRANSITION
@@ -170,6 +176,11 @@ def cmd_transition(args) -> int:
 
     # Build updates
     updates = {"status": to_status}
+
+    # Entering implementation starts a fresh verification cycle — clear any prior
+    # GO/NO-GO so a stale result can't satisfy the done guard on a retry.
+    if to_status == "in-progress":
+        updates["verification_result"] = None
 
     # Append to history
     history_entry = {
@@ -210,6 +221,55 @@ def cmd_transition(args) -> int:
     append_event(log_path, "step_completed", task_id=args.task_id, data=log_data)
 
     print(f"ok: {args.task_id} {from_status} -> {to_status}")
+    return EXIT_OK
+
+
+def cmd_verify(args) -> int:
+    """Record a FlightCheck GO/NO-GO artifact on a task (gates the 'done' transition)."""
+    manifest_path = _default_manifest_path(args.manifest)
+    if not os.path.exists(manifest_path):
+        print(f"error: manifest not found: {manifest_path}", file=sys.stderr)
+        return EXIT_FILE_NOT_FOUND
+
+    manifest = read_manifest(manifest_path)
+    task = find_task(manifest, args.task_id)
+    if task is None:
+        print(f"error: task '{args.task_id}' not found", file=sys.stderr)
+        return EXIT_VALIDATION_ERROR
+
+    result = args.result.strip().upper().replace("_", "-")
+    if result not in ("GO", "NO-GO"):
+        print(f"error: --result must be GO or NO-GO (got '{args.result}')", file=sys.stderr)
+        return EXIT_VALIDATION_ERROR
+
+    # A result can only be recorded while the task is actually under verification.
+    if task["status"] != "verification":
+        print(
+            f"error: cannot record verification result while task '{args.task_id}' is "
+            f"'{task['status']}' — it must be in 'verification'",
+            file=sys.stderr,
+        )
+        return EXIT_VALIDATION_ERROR
+
+    now = _now_iso()
+    agent = args.agent or "FlightCheck-subagent"
+    artifact = {
+        "result": result,
+        "agent": agent,
+        "timestamp": now,
+        "attempt": task.get("attempt_count", 0),
+    }
+    if args.evidence:
+        artifact["evidence"] = args.evidence
+    task["verification_result"] = artifact
+
+    write_manifest(manifest_path, manifest)
+
+    log_path = _default_log_path(None, manifest_path)
+    append_event(log_path, "verification_recorded", task_id=args.task_id,
+                 data={"result": result, "agent": agent})
+
+    print(f"recorded: {args.task_id} verification {result} (by {agent})")
     return EXIT_OK
 
 
@@ -459,6 +519,14 @@ def build_parser() -> argparse.ArgumentParser:
     trans_p.add_argument("--user-guidance", dest="user_guidance", help="User guidance (for awaiting-user-input -> in-progress)")
     trans_p.add_argument("--agent", help="Agent name performing the transition (default: cli)")
 
+    # verify
+    verify_p = sub.add_parser("verify", help="Record a FlightCheck GO/NO-GO result (gates 'done')")
+    verify_p.add_argument("task_id", help="Task ID (e.g. task-1)")
+    verify_p.add_argument("--result", required=True, help="GO or NO-GO")
+    verify_p.add_argument("--evidence", help="Short evidence summary from FlightCheck")
+    verify_p.add_argument("--agent", help="Verifying agent (default: FlightCheck-subagent)")
+    verify_p.add_argument("--manifest", help="Path to manifest.json")
+
     # log
     log_p = sub.add_parser("log", help="Append an event to mission-log.jsonl")
     log_p.add_argument("event_type", help="Event type (e.g. task_started)")
@@ -500,6 +568,7 @@ def main():
         "init": cmd_init,
         "status": cmd_status,
         "transition": cmd_transition,
+        "verify": cmd_verify,
         "log": cmd_log,
         "recover": cmd_recover,
         "validate": cmd_validate,

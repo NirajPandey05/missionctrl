@@ -41,3 +41,35 @@ def validate(from_status: str, to_status: str) -> None:
 def get_allowed_transitions(from_status: str) -> list:
     """Return allowed next statuses from the given status."""
     return VALID_TRANSITIONS.get(from_status, [])
+
+
+def verification_result_value(task: dict):
+    """Normalize a task's recorded verification result to 'GO' / 'NO-GO' / None.
+
+    Accepts the field as either a bare string ("GO") or a structured artifact
+    ({"result": "GO", ...}). Returns None when nothing has been recorded.
+    """
+    vr = task.get("verification_result")
+    if isinstance(vr, str):
+        return vr.strip().upper().replace("_", "-")
+    if isinstance(vr, dict):
+        r = vr.get("result")
+        if isinstance(r, str):
+            return r.strip().upper().replace("_", "-")
+    return None
+
+
+def check_done_guard(task: dict) -> None:
+    """Enforce that a task may only reach 'done' with a recorded FlightCheck GO.
+
+    This is what makes verification a guarantee rather than a convention: the CLI
+    refuses to mark a task done unless a GO artifact was recorded (via the `verify`
+    command) during the current verification cycle. Raises InvalidTransitionError
+    otherwise.
+    """
+    if verification_result_value(task) != "GO":
+        raise InvalidTransitionError(
+            "Cannot transition to 'done': no recorded FlightCheck GO for the "
+            "current verification cycle. Run "
+            "`missionctrl verify <task-id> --result GO` first."
+        )

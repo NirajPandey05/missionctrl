@@ -71,7 +71,8 @@ pending → in-progress → review → verification → done
    - QualityGate: code health check
    - CLI: `missionctrl transition <id> verification`
    - FlightCheck: verify acceptance criteria → GO or NO-GO
-   - On GO: `missionctrl transition <id> done`, Houston generates commit
+   - CLI: `missionctrl verify <id> --result <GO|NO-GO>` (records the artifact that gates `done`)
+   - On GO: `missionctrl transition <id> done` (refused unless a GO was recorded), Houston generates commit
    - On NO-GO (≤3 failures): retry with failure context
    - On NO-GO (>3 failures): HOLD — crew consultation with user
 
@@ -89,6 +90,7 @@ FlightCheck verifies these — they must be objectively verifiable:
 missionctrl init <plan.md>                         # Parse plan → manifest.json
 missionctrl status [--manifest <path>]             # Task counts + last log event
 missionctrl transition <id> <status> [--manifest]  # Validated state transition (exit 3 on invalid)
+missionctrl verify <id> --result <GO|NO-GO>        # Record FlightCheck result; gates 'done' (exit 3 if missing)
 missionctrl log <event> [--task-id] [--data]       # Append JSONL event
 missionctrl recover [--manifest] [--log]           # Crash recovery
 missionctrl validate [--manifest]                  # Schema + custom checks

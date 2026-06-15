@@ -121,13 +121,18 @@ missionctrl transition <task-id> verification --manifest <path> --agent Houston
 ```bash
 missionctrl log step_entered --task-id <task-id> --data '{"step":"flight_check","agent":"FlightCheck-subagent"}'
 # ... invoke FlightCheck-subagent ...
-missionctrl log step_completed --task-id <task-id> --data '{"step":"flight_check","result":"<GO|NO_GO>"}'
+# Record the result as an artifact on the task. This is MANDATORY: the CLI refuses
+# the 'done' transition unless a GO has been recorded for the current cycle.
+missionctrl verify <task-id> --result <GO|NO-GO> --manifest <path> \
+  --agent FlightCheck-subagent --evidence "<FlightCheck summary>"
+missionctrl log step_completed --task-id <task-id> --data '{"step":"flight_check","result":"<GO|NO-GO>"}'
 ```
 
 **⑧ Handle Result**
 
 **IF GO:**
 ```bash
+# 'done' is gated — it only succeeds because verify recorded a GO in step ⑦.
 missionctrl transition <task-id> done --manifest <path> --agent FlightCheck-subagent
 missionctrl log task_completed --task-id <task-id> --data '{"commit_msg":"<msg>"}'
 # Write phase-complete file using template: cat docs/templates/phase-complete.md
